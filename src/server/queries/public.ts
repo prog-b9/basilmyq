@@ -177,6 +177,23 @@ export async function getPublicPostBySlug(slug: string) {
   });
 }
 
+/**
+ * The real pixel size of an uploaded image, so a layout can keep its aspect
+ * ratio instead of guessing one and cropping.
+ *
+ * `saveImage` measures every upload and stores it, so this is a lookup rather
+ * than a download. Stored names are random and never reused, which makes the
+ * answer immutable — hence no tag and no revalidation.
+ */
+export const getUploadSize = unstable_cache(
+  async (url: string) =>
+    db.media.findFirst({
+      where: { url },
+      select: { width: true, height: true },
+    }),
+  ["upload-size"],
+);
+
 export type PublicProject = NonNullable<
   Awaited<ReturnType<typeof getPublicProjectBySlug>>
 >;

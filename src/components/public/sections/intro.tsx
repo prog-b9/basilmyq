@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
 import { getLocaleDirection, type AppLocale } from "@/i18n/routing";
 import { yearsSince } from "@/lib/format";
 import { pick, pickOptional } from "@/lib/i18n-content";
+import { getUploadSize } from "@/server/queries/public";
 
 type HeroRow = Record<string, unknown> & {
   isAvailable: boolean;
@@ -60,6 +61,11 @@ export async function Intro({
   const highlight = pickOptional(hero, "highlight", locale);
   const secondaryLabel = pickOptional(hero, "secondaryCtaLabel", locale);
   const portrait = hero.imageUrl ?? about?.imageUrl ?? null;
+
+  // The portrait is whatever was uploaded, and its shape is nobody's business
+  // but its own. Reading the measured size back lets the box take the image's
+  // ratio rather than cropping the image into the box's.
+  const portraitSize = portrait ? await getUploadSize(portrait) : null;
 
   // Both numbers are derived: the years from the career start date typed once
   // in the dashboard, the project count from the projects themselves. Neither
@@ -184,13 +190,17 @@ export async function Intro({
 
           {/* The portrait. */}
           {portrait ? (
-            <div className="relative aspect-4/5 w-full overflow-hidden rounded-3xl lg:aspect-3/4">
+            <div className="w-full overflow-hidden rounded-3xl">
               <Image
                 src={portrait}
                 alt={pick(hero, "title", locale)}
-                fill
+                // Measured at upload. The fallback only has to be a plausible
+                // ratio for the first paint; `h-auto` hands control back to the
+                // real one the moment the file arrives.
+                width={portraitSize?.width ?? 1200}
+                height={portraitSize?.height ?? 1500}
                 sizes="(max-width: 1024px) 100vw, 45vw"
-                className="object-cover"
+                className="h-auto w-full"
                 priority
               />
             </div>

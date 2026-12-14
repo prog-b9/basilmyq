@@ -24,18 +24,23 @@ async function main() {
 
   const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
 
+  const secret = randomBytes(32).toString("base64");
+
   // Next.js runs env files through dotenv-expand, so an unescaped `$2b$12$…`
   // is read as three empty variables and the hash arrives as "". Escaping each
-  // `$` is what makes it survive the load.
+  // `$` is what makes it survive the load. A hosting dashboard (Vercel,
+  // Coolify) stores values verbatim instead, so it gets the raw form.
   const escapedHash = hash.replaceAll("$", "\\$");
 
-  console.log("\nAdd these to .env.local (and to your Coolify environment):\n");
+  console.log("\n── .env.local (paste both lines as they are) ──\n");
   console.log(`ADMIN_PASSWORD_HASH='${escapedHash}'`);
-  console.log(`AUTH_SECRET='${randomBytes(32).toString("base64")}'`);
-  console.log(
-    "\nThe backslashes before each $ are required — Next.js expands unescaped\n" +
-      "$ sequences in env files, which would silently blank out the hash.\n",
-  );
+  console.log(`AUTH_SECRET='${secret}'`);
+
+  console.log("\n── Vercel / Coolify (paste each value as it is) ──\n");
+  console.log("ADMIN_PASSWORD_HASH");
+  console.log(`  ${hash}`);
+  console.log("AUTH_SECRET");
+  console.log(`  ${secret}\n`);
 }
 
 void main();

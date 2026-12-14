@@ -23,17 +23,19 @@ export const PUBLIC_TAGS = {
 /**
  * Dashboard writes expire these tags immediately, so the time limit only
  * matters for changes made outside the app — restoring a dump into an empty
- * database, say. Without it, "no settings yet" would be cached as the truth and
- * the site would stay on its maintenance screen until the next deploy.
+ * database, say. Without it, an empty result would be cached as the truth: "no
+ * settings yet" kept the site on its maintenance screen, and "no projects yet"
+ * kept the projects page empty after the data arrived. It applies to every
+ * query here for that reason.
  */
-const SETTINGS_REVALIDATE_SECONDS = 60;
+const PUBLIC_REVALIDATE_SECONDS = 60;
 
 export const getSiteSettings = unstable_cache(
   async () => db.siteSetting.findUnique({ where: { id: "singleton" } }),
   ["site-settings"],
   {
     tags: [PUBLIC_TAGS.settings],
-    revalidate: SETTINGS_REVALIDATE_SECONDS,
+    revalidate: PUBLIC_REVALIDATE_SECONDS,
   },
 );
 
@@ -42,7 +44,7 @@ export const getHeroSection = unstable_cache(
   ["hero-section"],
   {
     tags: [PUBLIC_TAGS.settings],
-    revalidate: SETTINGS_REVALIDATE_SECONDS,
+    revalidate: PUBLIC_REVALIDATE_SECONDS,
   },
 );
 
@@ -55,7 +57,7 @@ export const getHeroCards = unstable_cache(
   ["hero-cards"],
   {
     tags: [PUBLIC_TAGS.settings],
-    revalidate: SETTINGS_REVALIDATE_SECONDS,
+    revalidate: PUBLIC_REVALIDATE_SECONDS,
   },
 );
 
@@ -64,7 +66,7 @@ export const getAboutSection = unstable_cache(
   ["about-section"],
   {
     tags: [PUBLIC_TAGS.settings],
-    revalidate: SETTINGS_REVALIDATE_SECONDS,
+    revalidate: PUBLIC_REVALIDATE_SECONDS,
   },
 );
 
@@ -100,7 +102,10 @@ export const getPublicProjects = unstable_cache(
       },
     }),
   ["public-projects"],
-  { tags: [PUBLIC_TAGS.projects] },
+  {
+    tags: [PUBLIC_TAGS.projects],
+    revalidate: PUBLIC_REVALIDATE_SECONDS,
+  },
 );
 
 export const getPublicProjectCategories = unstable_cache(
@@ -110,7 +115,10 @@ export const getPublicProjectCategories = unstable_cache(
       orderBy: [{ order: "asc" }],
     }),
   ["public-project-categories"],
-  { tags: [PUBLIC_TAGS.projects] },
+  {
+    tags: [PUBLIC_TAGS.projects],
+    revalidate: PUBLIC_REVALIDATE_SECONDS,
+  },
 );
 
 export const getPublicPosts = unstable_cache(
@@ -134,7 +142,10 @@ export const getPublicPosts = unstable_cache(
       },
     }),
   ["public-posts"],
-  { tags: [PUBLIC_TAGS.posts] },
+  {
+    tags: [PUBLIC_TAGS.posts],
+    revalidate: PUBLIC_REVALIDATE_SECONDS,
+  },
 );
 
 export const getPublicExperiences = unstable_cache(
@@ -144,7 +155,10 @@ export const getPublicExperiences = unstable_cache(
       orderBy: [{ startDate: "desc" }],
     }),
   ["public-experiences"],
-  { tags: [PUBLIC_TAGS.experience] },
+  {
+    tags: [PUBLIC_TAGS.experience],
+    revalidate: PUBLIC_REVALIDATE_SECONDS,
+  },
 );
 
 export const getPublicSkillGroups = unstable_cache(
@@ -160,7 +174,10 @@ export const getPublicSkillGroups = unstable_cache(
       },
     }),
   ["public-skill-groups"],
-  { tags: [PUBLIC_TAGS.skills] },
+  {
+    tags: [PUBLIC_TAGS.skills],
+    revalidate: PUBLIC_REVALIDATE_SECONDS,
+  },
 );
 
 /** Detail pages are not cached by slug — they are few and revalidate on write. */

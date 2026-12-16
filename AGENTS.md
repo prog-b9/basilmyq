@@ -56,6 +56,11 @@ The full specification lives in `SPEC.md`. These ten rules govern every change.
   requires a driver adapter (`@prisma/adapter-pg`). Build every client through
   `createPrismaClient()` in `src/server/prisma-client.ts`; never call `new PrismaClient()`
   directly. App code imports the singleton `db` from `src/server/db.ts`.
+- **Two database URLs.** The app connects through `DATABASE_URL_POOLED` when it is set,
+  otherwise `DATABASE_URL`; migrations and `prisma7.config.ts` always use the direct
+  `DATABASE_URL`. Each process holds one PrismaClient on `globalThis` (in production
+  too — Next bundles `db.ts` into several chunks) with a pool capped at 3 connections.
+  Running the app on the direct URL exhausted Prisma Postgres's connection limit.
 - `src/generated/**` is written by `prisma generate` and ignored by git, ESLint and
   Prettier. Run `npx prisma generate` after any schema change.
 - The Prisma CLI does not read `.env.local`, so `prisma7.config.ts` loads it explicitly.

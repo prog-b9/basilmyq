@@ -31,24 +31,24 @@
 
 ## التقنيات المعتمدة
 
-| الطبقة    | التقنية                                                                     |
-| --------- | --------------------------------------------------------------------------- |
-| Framework | Next.js 16 (App Router, Turbopack, React 19, Server Actions)                |
-| Language  | TypeScript (strict)                                                         |
-| UI        | **shadcn/ui** + بلوكات وكمبوننتس من **https://shadcnstudio.com/components** |
-| Styling   | Tailwind CSS v4 (`@theme inline`, بدون `tailwind.config.ts`)                |
-| Icons     | `lucide-react`                                                              |
-| Animation | `motion` (Framer Motion v12) — خفيفة فقط                                    |
-| Database  | PostgreSQL                                                                  |
-| ORM       | Prisma                                                                      |
-| Tables    | TanStack Table v8                                                           |
-| Forms     | React Hook Form + Zod + `@hookform/resolvers`                               |
+| الطبقة    | التقنية                                                                             |
+| --------- | ----------------------------------------------------------------------------------- |
+| Framework | Next.js 16 (App Router, Turbopack, React 19, Server Actions)                        |
+| Language  | TypeScript (strict)                                                                 |
+| UI        | **shadcn/ui** + بلوكات وكمبوننتس من **https://shadcnstudio.com/components**         |
+| Styling   | Tailwind CSS v4 (`@theme inline`, بدون `tailwind.config.ts`)                        |
+| Icons     | `lucide-react`                                                                      |
+| Animation | `motion` (Framer Motion v12) — خفيفة فقط                                            |
+| Database  | PostgreSQL                                                                          |
+| ORM       | Prisma                                                                              |
+| Tables    | TanStack Table v8                                                                   |
+| Forms     | React Hook Form + Zod + `@hookform/resolvers`                                       |
 | Auth      | Better Auth + رمز دخول بالبريد (Email OTP) — **الدخول لإيميلات `ADMIN_EMAILS` فقط** |
-| i18n      | `next-intl` (ar افتراضي + en، دعم RTL كامل)                                 |
-| Theme     | `next-themes` (light / dark / system)                                       |
-| Uploads   | UploadThing أو تخزين محلي `/public/uploads` (قرر حسب البيئة)                |
-| Email     | Resend (نموذج التواصل)                                                      |
-| Deploy    | Coolify (self-hosted) على `basilmyq.com`                                    |
+| i18n      | `next-intl` (ar افتراضي + en، دعم RTL كامل)                                         |
+| Theme     | `next-themes` (light / dark / system)                                               |
+| Uploads   | UploadThing أو تخزين محلي `/public/uploads` (قرر حسب البيئة)                        |
+| Email     | Resend (نموذج التواصل)                                                              |
+| Deploy    | Coolify (self-hosted) على `basilmyq.com`                                            |
 
 ## اتفاقية التسمية
 
@@ -266,7 +266,7 @@ updatedAt   DateTime @updatedAt
    - `get-session.ts` / `require-auth.ts` — نفس الواجهة `{ email, expiresAt }`، وتتحقق من القائمة في
      كل قراءة. **`requireAuth()` يُستدعى في بداية كل Server Action إداري.**
 
-3. **`login/page.tsx`** — خطوتان (الإيميل ثم الرمز)، RHF + Zod، والرد واحد سواء كان الإيميل مسموحاً أو لا.
+3. **`login/page.tsx`** — خطوتان (الإيميل ثم الرمز)، RHF + Zod. الإيميل غير المسموح يبقى في الخطوة الأولى برسالة "هذا البريد غير مصرّح له بالدخول"، بعد احتساب الطلب في حد الطلبات.
 
 4. **`proxy.ts`** — توجيه اللغة + حماية `/dashboard/*` + منع الوصول لـ `/login` عند وجود جلسة.
 

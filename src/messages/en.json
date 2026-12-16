@@ -98,7 +98,7 @@
     "email": "Email",
     "sendCode": "Send code",
     "sendingCode": "Sending…",
-    "codeStepDescription": "If {email} has access, a {length}-digit code is on its way.",
+    "codeStepDescription": "We sent a {length}-digit code to {email}.",
     "code": "Sign-in code",
     "verify": "Sign in",
     "verifying": "Verifying…",
@@ -110,6 +110,7 @@
     "tooManyAttempts": "Too many wrong attempts. Request a new code.",
     "tooManyRequests": "Too many requests. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "sendFailed": "We couldn't send the code. Try again.",
+    "unauthorizedEmail": "This email isn't authorized to sign in.",
     "backToSite": "Back to site"
   },
   "OtpEmail": {

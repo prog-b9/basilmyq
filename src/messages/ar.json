@@ -98,7 +98,7 @@
     "email": "البريد الإلكتروني",
     "sendCode": "إرسال الرمز",
     "sendingCode": "جارٍ الإرسال…",
-    "codeStepDescription": "إذا كان {email} مخوّلًا بالدخول، فسيصله رمز من {length} أرقام خلال لحظات.",
+    "codeStepDescription": "أرسلنا رمزًا من {length} أرقام إلى {email}.",
     "code": "رمز الدخول",
     "verify": "دخول",
     "verifying": "جارٍ التحقق…",
@@ -110,6 +110,7 @@
     "tooManyAttempts": "محاولات خاطئة كثيرة. اطلب رمزًا جديدًا.",
     "tooManyRequests": "طلبات كثيرة. حاول بعد {minutes, plural, one {دقيقة} two {دقيقتين} few {# دقائق} other {# دقيقة}}.",
     "sendFailed": "تعذّر إرسال الرمز. حاول مرة أخرى.",
+    "unauthorizedEmail": "هذا البريد غير مصرّح له بالدخول.",
     "backToSite": "العودة للموقع"
   },
   "OtpEmail": {

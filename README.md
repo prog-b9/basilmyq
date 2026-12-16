@@ -21,15 +21,16 @@ The site is served from `/ar` and `/en`; `/` redirects to the default locale.
 
 ### Admin access
 
-There is no user table — the single admin's identity lives in the environment:
+Sign-in is passwordless: [Better Auth](https://better-auth.com) emails a six-digit code,
+and only the addresses in `ADMIN_EMAILS` can receive one. In `.env.local`, set
+`BETTER_AUTH_SECRET` (`openssl rand -base64 32`) and `ADMIN_EMAILS`, then apply the
+migrations. Leave `SNDR_API_KEY` empty and the code is printed in the terminal running
+`npm run dev` instead of being emailed. The dashboard lives at `/ar/dashboard` and
+`/en/dashboard`.
 
 ```bash
-npm run hash-password
+npm run test   # Vitest: the allowlist, code expiry and reuse, the limits, route protection
 ```
-
-Paste both printed lines into `.env.local` **verbatim, backslashes included**. Next.js
-expands unescaped `$` in env files, so an unescaped bcrypt hash silently loads as an empty
-string. The dashboard lives at `/ar/dashboard` and `/en/dashboard`.
 
 ### Database
 

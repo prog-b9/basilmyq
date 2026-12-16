@@ -11,8 +11,12 @@
  *
  *   SITE_URL="https://basilmyq.com" \
  *   DATABASE_URL="postgresql://…"   \
- *   AUTH_SECRET="…" ADMIN_EMAIL="…" \
+ *   SESSION_COOKIE="__Secure-basilmyq.session_token=…" \
  *   npx tsx scripts/restore-uploads.ts
+ *
+ * SESSION_COOKIE is the admin's own session: sign in to the dashboard, then copy
+ * the cookie's name and value from the browser's developer tools. Locally the
+ * name has no `__Secure-` prefix.
  *
  * It is safe to run more than once. Each file is matched by its original name,
  * so a re-run also repairs references left dangling by an earlier run — which
@@ -21,13 +25,11 @@
  */
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { SignJWT } from "jose";
 import { Pool } from "pg";
 
 const SITE_URL = requireEnv("SITE_URL").replace(/\/$/, "");
 const DATABASE_URL = requireEnv("DATABASE_URL");
-const AUTH_SECRET = requireEnv("AUTH_SECRET");
-const ADMIN_EMAIL = requireEnv("ADMIN_EMAIL");
+const SESSION_COOKIE = requireEnv("SESSION_COOKIE");
 
 const UPLOAD_DIR = path.join(process.cwd(), "uploads");
 
@@ -68,20 +70,8 @@ const MIME_BY_EXTENSION: Record<string, string> = {
   avif: "image/avif",
 };
 
-/** The same session the dashboard issues, minted here for one upload run. */
-async function signSession(): Promise<string> {
-  return new SignJWT({ email: ADMIN_EMAIL })
-    .setProtectedHeader({ alg: "HS256" })
-    .setIssuer("basilmyq")
-    .setAudience("basilmyq-admin")
-    .setIssuedAt()
-    .setExpirationTime("15m")
-    .sign(new TextEncoder().encode(AUTH_SECRET));
-}
-
 async function upload(
   file: string,
-  token: string,
 ): Promise<{ url: string } | { error: string }> {
   const extension = file.split(".").pop() ?? "";
   const type = MIME_BY_EXTENSION[extension.toLowerCase()];
@@ -96,7 +86,7 @@ async function upload(
 
   const response = await fetch(`${SITE_URL}/api/upload`, {
     method: "POST",
-    headers: { cookie: `basilmyq_session=${token}` },
+    headers: { cookie: SESSION_COOKIE },
     body,
   });
 
@@ -120,7 +110,6 @@ async function main(): Promise<void> {
     return;
   }
 
-  const token = await signSession();
   const pool = new Pool({ connectionString: DATABASE_URL });
 
   try {
@@ -136,7 +125,7 @@ async function main(): Promise<void> {
         ...rows.map((row) => row.url),
       ].filter((url, index, all) => all.indexOf(url) === index);
 
-      const result = await upload(file, token);
+      const result = await upload(file);
 
       if ("error" in result) {
         console.error(`✗ ${file}: ${result.error}`);

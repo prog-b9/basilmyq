@@ -46,18 +46,19 @@ curl -s https://<your-domain>/api/health
 
 Set in Coolify → **Environment Variables**:
 
-| Variable              | Notes                                                    |
-| --------------------- | -------------------------------------------------------- |
-| `DATABASE_URL`        | Postgres connection string.                              |
-| `AUTH_SECRET`         | Session signing key.                                     |
-| `ADMIN_EMAIL`         | Dashboard sign-in.                                       |
-| `ADMIN_PASSWORD_HASH` | From `npm run hash-password`. Escape every `$` as `\$`.  |
-| `SITE_URL`            | `https://<your-domain>`, used for canonical URLs and OG. |
-| `UPLOAD_DIR`          | Leave unset; the image already sets `/app/uploads`.      |
+| Variable             | Notes                                                    |
+| -------------------- | -------------------------------------------------------- |
+| `DATABASE_URL`       | Postgres connection string.                              |
+| `BETTER_AUTH_SECRET` | Session signing key. `openssl rand -base64 32`.          |
+| `BETTER_AUTH_URL`    | The site's origin, e.g. `https://basilmyq.com`.          |
+| `ADMIN_EMAILS`       | Who may sign in. Comma-separated.                        |
+| `SNDR_API_KEY`       | Sends the sign-in codes.                                 |
+| `MAIL_FROM`          | Sender, on a domain verified in SNDR.                    |
+| `SITE_URL`           | `https://<your-domain>`, used for canonical URLs and OG. |
+| `UPLOAD_DIR`         | Leave unset; the image already sets `/app/uploads`.      |
 
-`.env*` files are run through dotenv-expand, so an unescaped `$` in the bcrypt
-hash silently becomes an empty string and sign-in fails with a confusing
-"must be a bcrypt hash". `npm run hash-password` prints it already escaped.
+Without `SNDR_API_KEY` and `MAIL_FROM` nobody can sign in in production: the
+form reports that the code could not be sent.
 
 ## Build and boot
 

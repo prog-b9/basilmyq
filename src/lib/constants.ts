@@ -3,10 +3,7 @@ export const SITE_URL =
 
 export const SITE_DOMAIN = "basilmyq.com";
 
-/** Session cookie name for the single-admin JWT (Phase 2). */
-export const SESSION_COOKIE = "basilmyq_session";
-
-/** JWT lifetime in seconds — 7 days. */
+/** Admin session lifetime in seconds — 7 days. */
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7;
 
 /** Prefix for Better Auth's cookies: `basilmyq.session_token`, … */

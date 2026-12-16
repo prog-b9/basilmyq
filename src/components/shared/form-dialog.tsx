@@ -23,6 +23,7 @@ import {
   FormStepperNav,
   type FormStepId,
 } from "@/components/shared/form-stepper";
+import { applyFieldErrors } from "@/components/shared/form-fields";
 import { useZodLocale } from "@/components/shared/zod-locale-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -143,9 +144,7 @@ export function FormDialog<TValues extends FieldValues>({
 
       // Rule 9: every failure surfaces, and field errors land on their field.
       if (result.fieldErrors) {
-        for (const [field, message] of Object.entries(result.fieldErrors)) {
-          form.setError(field as never, { type: "server", message });
-        }
+        applyFieldErrors(form, result.fieldErrors);
         showFirstInvalidStep(result.fieldErrors);
       }
       toast.error(result.message ?? t("somethingWentWrong"));

@@ -110,11 +110,7 @@
     "tooManyAttempts": "محاولات خاطئة كثيرة. اطلب رمزًا جديدًا.",
     "tooManyRequests": "طلبات كثيرة. حاول بعد {minutes, plural, one {دقيقة} two {دقيقتين} few {# دقائق} other {# دقيقة}}.",
     "sendFailed": "تعذّر إرسال الرمز. حاول مرة أخرى.",
-    "backToSite": "العودة للموقع",
-    "password": "كلمة المرور",
-    "submit": "دخول",
-    "submitting": "جارٍ الدخول…",
-    "invalidCredentials": "بيانات الدخول غير صحيحة."
+    "backToSite": "العودة للموقع"
   },
   "OtpEmail": {
     "subject": "رمز الدخول إلى {site}",

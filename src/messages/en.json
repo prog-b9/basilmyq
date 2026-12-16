@@ -110,11 +110,7 @@
     "tooManyAttempts": "Too many wrong attempts. Request a new code.",
     "tooManyRequests": "Too many requests. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "sendFailed": "We couldn't send the code. Try again.",
-    "backToSite": "Back to site",
-    "password": "Password",
-    "submit": "Sign in",
-    "submitting": "Signing in…",
-    "invalidCredentials": "Those credentials are not correct."
+    "backToSite": "Back to site"
   },
   "OtpEmail": {
     "subject": "Your {site} sign-in code",

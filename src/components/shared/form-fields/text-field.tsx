@@ -14,6 +14,7 @@ type TextFieldProps = BaseFieldProps & {
   dir?: "ltr" | "rtl";
   multiline?: boolean;
   rows?: number;
+  autoComplete?: string;
 };
 
 export function TextField({
@@ -22,6 +23,7 @@ export function TextField({
   dir,
   multiline = false,
   rows = 4,
+  autoComplete,
   ...base
 }: TextFieldProps) {
   const { register } = useFormContext();
@@ -45,6 +47,7 @@ export function TextField({
             type={type}
             dir={dir}
             placeholder={placeholder}
+            autoComplete={autoComplete}
             disabled={base.disabled}
             aria-invalid={invalid}
             {...register(base.name, {

@@ -13,6 +13,7 @@ import {
 import { toast } from "sonner";
 import type { ZodType } from "zod";
 
+import { applyFieldErrors } from "@/components/shared/form-fields";
 import { useZodLocale } from "@/components/shared/zod-locale-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -58,11 +59,7 @@ export function SettingsForm<TValues extends FieldValues>({
         return;
       }
 
-      if (result.fieldErrors) {
-        for (const [field, message] of Object.entries(result.fieldErrors)) {
-          form.setError(field as never, { type: "server", message });
-        }
-      }
+      applyFieldErrors(form, result.fieldErrors);
       toast.error(result.message ?? t("somethingWentWrong"));
     });
   });

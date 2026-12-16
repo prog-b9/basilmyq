@@ -65,10 +65,17 @@ The full specification lives in `SPEC.md`. These ten rules govern every change.
   Prettier. Run `npx prisma generate` after any schema change.
 - The Prisma CLI does not read `.env.local`, so `prisma7.config.ts` loads it explicitly.
   Keep `.env.local` as the single source of environment truth in development.
-- **Env files expand `$`.** Next.js runs `.env*` through dotenv-expand, so a bcrypt hash
-  written as `$2b$12$…` loads as an empty string and auth fails with a confusing
-  "must be a bcrypt hash" error. Escape every `$` as `\$`. `npm run hash-password`
-  already emits it escaped.
+- **Env files expand `$`.** Next.js runs `.env*` through dotenv-expand, so a value
+  containing `$` loads truncated or empty. Escape every `$` as `\$` in `.env*` files —
+  but not in a hosting dashboard, which stores values verbatim.
+- **Auth is Better Auth with email OTP only.** `createAuth()` in `lib/auth/create-auth.ts`
+  is the whole configuration; `getAuth()` builds the app's instance lazily, because
+  `next build` imports it with no auth environment. Every flow is a Server Action calling
+  `auth.api` directly — there is no `/api/auth` route, so Better Auth's own IP rate
+  limiter never runs; the per-email request limit lives in `OtpRequest`. The allowlist
+  (`ADMIN_EMAILS`) is checked before a code is sent, before it is delivered, before an
+  account is created, and on every session read. `requireAuth()` and `getSession()` keep
+  their `{ email, expiresAt }` shape, so callers never touch Better Auth.
 - **shadcn quirks found the hard way, all still true:**
   - `CommandDialog` renders only a Dialog around its children — wrap them in `<Command>`
     yourself or cmdk crashes on `store.subscribe`.

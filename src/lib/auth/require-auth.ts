@@ -2,8 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 
-import { getSession } from "./get-session";
-import { type Session } from "./session";
+import { type Session, getSession } from "./get-session";
 
 /**
  * The data-layer guard. Every admin Server Action and every dashboard data

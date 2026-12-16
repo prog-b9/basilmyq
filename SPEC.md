@@ -43,7 +43,7 @@
 | ORM       | Prisma                                                                      |
 | Tables    | TanStack Table v8                                                           |
 | Forms     | React Hook Form + Zod + `@hookform/resolvers`                               |
-| Auth      | JWT في httpOnly cookie — **جلسة أدمن واحدة فقط، لا تسجيل، لا مستخدمين**     |
+| Auth      | Better Auth + رمز دخول بالبريد (Email OTP) — **الدخول لإيميلات `ADMIN_EMAILS` فقط** |
 | i18n      | `next-intl` (ar افتراضي + en، دعم RTL كامل)                                 |
 | Theme     | `next-themes` (light / dark / system)                                       |
 | Uploads   | UploadThing أو تخزين محلي `/public/uploads` (قرر حسب البيئة)                |
@@ -149,8 +149,8 @@ prisma/
    ```bash
    npm i next-intl next-themes prisma @prisma/client zod react-hook-form @hookform/resolvers \
          @tanstack/react-table lucide-react motion date-fns clsx tailwind-merge \
-         class-variance-authority sonner jose bcryptjs nuqs
-   npm i -D @types/bcryptjs prettier prettier-plugin-tailwindcss tsx
+         class-variance-authority sonner better-auth nuqs
+   npm i -D prettier prettier-plugin-tailwindcss tsx
    npx shadcn@latest init
    ```
 
@@ -249,31 +249,28 @@ updatedAt   DateTime @updatedAt
 
 # Phase 2 — المصادقة (أدمن واحد)
 
-**الهدف:** دخول آمن بإيميل واحد من `.env`، بدون جدول مستخدمين.
+**الهدف:** دخول بدون كلمة مرور: رمز من 6 أرقام يصل بالبريد، ولإيميلات `ADMIN_EMAILS` فقط.
+
+> استُبدل نظام كلمة المرور (JWT + bcrypt) بـ Better Auth. هذا القسم يصف النظام الحالي.
 
 ## المهام
 
-1. **المتغيرات:**
-
-   ```
-   ADMIN_EMAIL=basil@basilmyq.com
-   ADMIN_PASSWORD_HASH=$2b$12$...     # bcrypt hash، لا كلمة مرور خام أبداً
-   AUTH_SECRET=...                     # openssl rand -base64 32
-   ```
-
-   أضف سكربت `npm run hash-password` يولّد الهاش.
+1. **المتغيرات:** `BETTER_AUTH_SECRET` و`BETTER_AUTH_URL` و`ADMIN_EMAILS` (مفصولة بفاصلة)
+   و`SNDR_API_KEY` و`MAIL_FROM`. الشرح في `.env.example`.
 
 2. **`src/lib/auth/`**
-   - `session.ts` — توقيع/تحقق JWT بـ `jose`، مدة 7 أيام.
-   - `verify-credentials.ts` — يقارن الإيميل (case-insensitive) ويتحقق من الهاش بـ `bcrypt.compare`.
-   - `get-session.ts` — `cache()`-wrapped لقراءة الجلسة في Server Components.
-   - `require-auth.ts` — يرمي/يعيد توجيه إذا لم توجد جلسة. **يُستدعى في بداية كل Server Action إداري.**
+   - `create-auth.ts` — إعداد Better Auth كاملاً: إضافة `emailOTP` (صلاحية 10 دقائق، 5 محاولات
+     لكل رمز، الرمز يُخزَّن hash)، كوكي `httpOnly` و`sameSite: lax` و`secure` في الإنتاج، جلسة 7 أيام،
+     ورفض إنشاء حساب لأي إيميل خارج القائمة.
+   - `otp-request-limit.ts` — 3 طلبات رمز لكل إيميل كل 10 دقائق، محفوظة في جدول `OtpRequest`.
+   - `get-session.ts` / `require-auth.ts` — نفس الواجهة `{ email, expiresAt }`، وتتحقق من القائمة في
+     كل قراءة. **`requireAuth()` يُستدعى في بداية كل Server Action إداري.**
 
-3. **`login/page.tsx`** — بطاقة نظيفة متمركزة، RHF + Zod، رسائل خطأ عامة (لا تكشف أي الحقلين خاطئ)، rate limit بسيط (5 محاولات / 15 دقيقة بالـ IP، in-memory Map كافية).
+3. **`login/page.tsx`** — خطوتان (الإيميل ثم الرمز)، RHF + Zod، والرد واحد سواء كان الإيميل مسموحاً أو لا.
 
-4. **`middleware.ts`** — يجمع: توجيه اللغة + حماية `/dashboard/*` + منع الوصول لـ `/login` عند وجود جلسة. cookie: `httpOnly`, `secure`, `sameSite: 'lax'`.
+4. **`proxy.ts`** — توجيه اللغة + حماية `/dashboard/*` + منع الوصول لـ `/login` عند وجود جلسة.
 
-**معيار الإنجاز:** `/dashboard` يحوّل للـ login بدون جلسة، والدخول بالبيانات الصحيحة يعمل.
+**معيار الإنجاز:** `/dashboard` يحوّل للـ login بدون جلسة، والدخول بالرمز يعمل، و`npm run test` ينجح.
 
 ---
 
@@ -518,10 +515,12 @@ export default async function Page() {
 # Database
 DATABASE_URL="postgresql://user:pass@localhost:5432/basilmyq"
 
-# Auth — أدمن واحد فقط
-ADMIN_EMAIL="basil@basilmyq.com"
-ADMIN_PASSWORD_HASH=""              # npm run hash-password
-AUTH_SECRET=""                      # openssl rand -base64 32
+# Auth — Better Auth + Email OTP
+BETTER_AUTH_SECRET=""               # openssl rand -base64 32
+BETTER_AUTH_URL="https://basilmyq.com"
+ADMIN_EMAILS="basil@basilmyq.com"   # مفصولة بفاصلة
+SNDR_API_KEY=""
+MAIL_FROM="Basil <no-reply@basilmyq.com>"
 
 # Site
 NEXT_PUBLIC_SITE_URL="https://basilmyq.com"

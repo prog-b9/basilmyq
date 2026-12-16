@@ -27,17 +27,17 @@ enum ProjectStatus {
 model SiteSetting {
   id String @id @default("singleton")
 
-  siteNameAr      String
-  siteNameEn      String
-  taglineAr       String
-  taglineEn       String
-  descriptionAr   String @db.Text
-  descriptionEn   String @db.Text
+  siteNameAr    String
+  siteNameEn    String
+  taglineAr     String
+  taglineEn     String
+  descriptionAr String @db.Text
+  descriptionEn String @db.Text
 
-  logoUrlAr   String?
-  logoUrlEn   String?
-  faviconUrl  String?
-  ogImageUrl  String?
+  logoUrlAr  String?
+  logoUrlEn  String?
+  faviconUrl String?
+  ogImageUrl String?
 
   email  String
   phone  String?
@@ -63,17 +63,17 @@ model SiteSetting {
   googleVerification String?
   analyticsId        String?
 
-  accentColor     String  @default("oklch(0.55 0.221 264.376)")
+  accentColor      String  @default("oklch(0.55 0.221 264.376)")
   /// Text drawn on the accent: "auto" picks the higher-contrast option,
   /// "light" and "dark" force it.
-  accentForeground String @default("auto")
-  maintenanceMode Boolean @default(false)
+  accentForeground String  @default("auto")
+  maintenanceMode  Boolean @default(false)
 
   // Public section switches (Settings → Advanced).
-  showProjects     Boolean @default(true)
-  showSkills       Boolean @default(true)
-  showExperience   Boolean @default(true)
-  showBlog         Boolean @default(true)
+  showProjects   Boolean @default(true)
+  showSkills     Boolean @default(true)
+  showExperience Boolean @default(true)
+  showBlog       Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -83,15 +83,15 @@ model SiteSetting {
 model HeroSection {
   id String @id @default("singleton")
 
-  titleAr    String
-  titleEn    String
+  titleAr     String
+  titleEn     String
   /// The tail of the title, rendered with an accent behind it.
   highlightAr String?
   highlightEn String?
-  subtitleAr String @db.Text
-  subtitleEn String @db.Text
-  badgeAr    String?
-  badgeEn    String?
+  subtitleAr  String  @db.Text
+  subtitleEn  String  @db.Text
+  badgeAr     String?
+  badgeEn     String?
 
   /// Years of experience are counted from here rather than typed by hand.
   careerStartDate DateTime?
@@ -126,7 +126,7 @@ model AboutSection {
 
   /// Years of experience are derived from HeroSection.careerStartDate and the
   /// project count from the visible projects, so neither is typed by hand.
-  clientsCount    Int @default(0)
+  clientsCount Int @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -218,7 +218,7 @@ model SkillGroup {
 }
 
 model Skill {
-  id     String @id @default(cuid())
+  id     String  @id @default(cuid())
   nameAr String
   nameEn String
   icon   String?
@@ -271,8 +271,6 @@ model Experience {
 
 // ---------------------------------------------------------------------------
 // ---------------------------------------------------------------------------
-
-
 
 // ---------------------------------------------------------------------------
 // Blog
@@ -328,7 +326,7 @@ model Tag {
 
 /// The small cards under the intro: a label and an image, nothing else.
 model HeroCard {
-  id      String  @id @default(cuid())
+  id      String @id @default(cuid())
   titleAr String
   titleEn String
 
@@ -363,7 +361,7 @@ model ContactMessage {
 }
 
 model Media {
-  id       String @id @default(cuid())
+  id       String  @id @default(cuid())
   url      String
   filename String
   mimeType String
@@ -396,4 +394,84 @@ model ActivityLog {
 
   @@index([createdAt])
   @@index([entity, entityId])
+}
+
+// ---------------------------------------------------------------------------
+// Auth — Better Auth's core tables, plus the per-email OTP request log.
+// Field names follow Better Auth's schema exactly; the Prisma adapter resolves
+// them by name. Only emails listed in ADMIN_EMAILS ever get a User row.
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String  @id
+  name          String
+  email         String  @unique
+  emailVerified Boolean @default(false)
+  image         String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+}
+
+model Session {
+  id        String   @id
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+/// Holds the pending OTP for an email: its hash, attempt count and expiry.
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+/// One row per OTP request, for the per-email request limit. Kept in Postgres
+/// because serverless instances share no memory. Rows older than the window
+/// are pruned on the next request.
+model OtpRequest {
+  id    String @id @default(cuid())
+  email String
+
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
 }

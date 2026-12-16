@@ -4,10 +4,10 @@ import { normalizeEmail } from "./admin-emails";
 
 /** Where OTP requests are counted. Postgres in the app, a Map in the tests. */
 export type OtpRequestStore = {
-  /** Request times for this email at or after `since`, oldest first. */
+  /** Request times for this email strictly after `since`, oldest first. */
   listSince(email: string, since: Date): Promise<Date[]>;
   record(email: string, at: Date): Promise<void>;
-  /** Drops every request older than `before`, for every email. */
+  /** Drops every request at or before `before`, for every email. */
   prune(before: Date): Promise<void>;
 };
 
@@ -27,6 +27,7 @@ export async function consumeOtpRequest(
   now: Date = new Date(),
 ): Promise<OtpRequestDecision> {
   const email = normalizeEmail(rawEmail);
+  // A request exactly one window old no longer counts.
   const windowStart = new Date(now.getTime() - WINDOW_MS);
 
   await store.prune(windowStart);

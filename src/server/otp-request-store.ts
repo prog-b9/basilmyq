@@ -7,7 +7,7 @@ import { db } from "@/server/db";
 export const prismaOtpRequestStore: OtpRequestStore = {
   async listSince(email, since) {
     const rows = await db.otpRequest.findMany({
-      where: { email, createdAt: { gte: since } },
+      where: { email, createdAt: { gt: since } },
       orderBy: { createdAt: "asc" },
       select: { createdAt: true },
     });
@@ -19,6 +19,6 @@ export const prismaOtpRequestStore: OtpRequestStore = {
   },
 
   async prune(before) {
-    await db.otpRequest.deleteMany({ where: { createdAt: { lt: before } } });
+    await db.otpRequest.deleteMany({ where: { createdAt: { lte: before } } });
   },
 };

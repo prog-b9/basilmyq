@@ -1,32 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  type OtpRequestStore,
-  consumeOtpRequest,
-} from "@/lib/auth/otp-request-limit";
+import { consumeOtpRequest } from "@/lib/auth/otp-request-limit";
 import { OTP_REQUEST_LIMIT, OTP_REQUEST_WINDOW_MINUTES } from "@/lib/constants";
 
-/** The same contract as the Postgres store, in memory. */
-function memoryStore(): OtpRequestStore {
-  const rows: { email: string; at: Date }[] = [];
-
-  return {
-    async listSince(email, since) {
-      return rows
-        .filter((row) => row.email === email && row.at > since)
-        .map((row) => row.at)
-        .sort((a, b) => a.getTime() - b.getTime());
-    },
-    async record(email, at) {
-      rows.push({ email, at });
-    },
-    async prune(before) {
-      for (let i = rows.length - 1; i >= 0; i -= 1) {
-        if ((rows[i]?.at ?? before) <= before) rows.splice(i, 1);
-      }
-    },
-  };
-}
+import { memoryOtpStore as memoryStore } from "../support/memory-otp-store";
 
 const MINUTE = 60 * 1000;
 const start = new Date("2026-12-16T10:00:00Z");

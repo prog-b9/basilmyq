@@ -10,7 +10,7 @@ import { redirect } from "@/i18n/navigation";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
 import { getAuth } from "@/lib/auth/auth";
 import { getAuthEnv } from "@/lib/auth/auth-env";
-import { consumeOtpRequest } from "@/lib/auth/otp-request-limit";
+import { gateOtpRequest } from "@/lib/auth/otp-request-gate";
 import { requestOtpSchema, verifyOtpSchema } from "@/lib/validations/auth";
 import { fieldErrorsFrom } from "@/server/field-errors";
 import { prismaOtpRequestStore } from "@/server/otp-request-store";
@@ -18,28 +18,10 @@ import { prismaOtpRequestStore } from "@/server/otp-request-store";
 import type { ActionResult } from "./content";
 
 /**
- * Sending a real email takes a few hundred milliseconds; answering an outsider
- * takes none. Padding every request to the same floor keeps the response time
- * from revealing which addresses are admins.
- */
-const REQUEST_OTP_MIN_MS = 1_500;
-
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-/**
- * Step one: ask for a sign-in code. The answer is identical whether or not the
- * email is allowed — only an admin is ever sent a code.
+ * Step one: ask for a sign-in code. An address outside ADMIN_EMAILS is told so
+ * and stays on the email step; the request limit still counts it first.
  */
 export async function requestOtp(input: unknown): Promise<ActionResult> {
-  const startedAt = Date.now();
-  const result = await requestOtpUnpadded(input);
-  await wait(REQUEST_OTP_MIN_MS - (Date.now() - startedAt));
-  return result;
-}
-
-async function requestOtpUnpadded(input: unknown): Promise<ActionResult> {
   const t = await getTranslations("Login");
 
   const parsed = requestOtpSchema.safeParse(input);
@@ -52,18 +34,24 @@ async function requestOtpUnpadded(input: unknown): Promise<ActionResult> {
 
   const { email } = parsed.data;
 
-  const decision = await consumeOtpRequest(email, prismaOtpRequestStore);
-  if (!decision.allowed) {
+  const gate = await gateOtpRequest(
+    email,
+    getAuthEnv().adminEmails,
+    prismaOtpRequestStore,
+  );
+
+  if (gate.status === "rate-limited") {
     return {
       ok: false,
       message: t("tooManyRequests", {
-        minutes: Math.ceil(decision.retryAfterSeconds / 60),
+        minutes: Math.ceil(gate.retryAfterSeconds / 60),
       }),
     };
   }
 
-  if (!isAdminEmail(email, getAuthEnv().adminEmails)) {
-    return { ok: true, message: t("codeSent") };
+  if (gate.status === "unauthorized") {
+    const message = t("unauthorizedEmail");
+    return { ok: false, message, fieldErrors: { email: message } };
   }
 
   try {
